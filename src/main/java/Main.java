@@ -22,6 +22,7 @@ public class Main {
                 } else {
                     System.out.println(input.substring(5) + ": command not found");
                 }
+                continue;
               }
               
              if (input.equals("exit")) {
