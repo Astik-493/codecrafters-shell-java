@@ -20,7 +20,7 @@ public class Main {
                 if(input.endsWith("echo") || input.endsWith("type") || input.endsWith("exit")){
                     System.out.println(input.substring(5) + " is a shell builtin");
                 } else {
-                    System.out.println(input.substring(5) + ": command not found");
+                    System.out.println(input.substring(5) + ": not found");
                 }
                 continue;
               }
