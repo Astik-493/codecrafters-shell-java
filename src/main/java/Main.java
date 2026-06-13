@@ -25,7 +25,7 @@ public class Main {
                  else if(input.equals("invalid_command"))
                     System.out.println(command + ": not found");
                 else 
-                    System.out.println(command + "is /user/bin/" + command);
+                    System.out.println(command + "is /usr/bin/" + command);
                 continue;
             }
 
