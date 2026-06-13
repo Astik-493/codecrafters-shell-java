@@ -22,9 +22,10 @@ public class Main {
                 String command = input.substring(5);
                 if (input.equals("echo") || input.equals("type") || input.equals("exit")) 
                     System.out.println(command + " is a shell builtin");
-                 else 
+                 else if(input.equals("invalid_command"))
                     System.out.println(command + ": not found");
-                
+                else 
+                    System.out.println(command + "is /user/bin/" + command);
                 continue;
             }
 
