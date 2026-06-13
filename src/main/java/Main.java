@@ -11,10 +11,18 @@ public class Main {
 
             String input = sc.nextLine();
 
-                if(input.contains("echo")){
+                if(input.startsWith("echo ")){
              System.out.println(input.substring(5) );
              continue;
-}
+            }
+
+              if(input.startsWith("type ")){
+                if(input.endsWith("echo") || input.endsWith("type") || input.endsWith("exit")){
+                    System.out.println(input.substring(5) + " shell built-in command");
+                } else {
+                    System.out.println(input.substring(5) + ": command not found");
+                }
+              }
              if (input.equals("exit")) {
                 break; 
             }
