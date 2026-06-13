@@ -11,6 +11,10 @@ public class Main {
 
             String input = sc.nextLine();
 
+             if (input.equals("exit")) {
+                break; 
+            }
+
             if (input.isEmpty()) {
                 continue;
             }
