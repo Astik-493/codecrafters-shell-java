@@ -11,6 +11,9 @@ public class Main {
 
             String input = sc.nextLine();
 
+                if(input.contains("echo"))
+             System.out.println(input );
+
              if (input.equals("exit")) {
                 break; 
             }
@@ -20,6 +23,7 @@ public class Main {
             }
 
         }
+        sc.close();
 
     }
 }
