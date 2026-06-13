@@ -15,11 +15,10 @@ public class Main {
                 break; 
             }
 
-            if (input.isEmpty()) {
-                continue;
+            if (!input.isEmpty()) {
+                System.out.println(input + ": command not found");
             }
 
-            System.out.println(input + ": command not found");
         }
 
     }
