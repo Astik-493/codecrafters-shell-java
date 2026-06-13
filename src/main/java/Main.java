@@ -18,11 +18,12 @@ public class Main {
 
               if(input.startsWith("type ")){
                 if(input.endsWith("echo") || input.endsWith("type") || input.endsWith("exit")){
-                    System.out.println(input.substring(5) + " shell built-in command");
+                    System.out.println(input.substring(5) + " is a shell builtin");
                 } else {
                     System.out.println(input.substring(5) + ": command not found");
                 }
               }
+              
              if (input.equals("exit")) {
                 break; 
             }
