@@ -11,9 +11,10 @@ public class Main {
 
             String input = sc.nextLine();
 
-                if(input.contains("echo"))
-             System.out.println(input );
-
+                if(input.contains("echo")){
+             System.out.println(input.substring(5) );
+             continue;
+}
              if (input.equals("exit")) {
                 break; 
             }
