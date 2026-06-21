@@ -1,11 +1,15 @@
-import java.util.*;
+
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
+
+    public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
 
         Path currentDirectory = Paths.get(System.getProperty("user.dir")); // as normally changing pwd will not work directly so we need a variable for that 
@@ -15,6 +19,18 @@ public class Main {
             System.out.flush(); // show whatever i have print right now 
 
             String input = sc.nextLine();
+
+            String redirectFile = null;
+
+            if (input.contains(" 1> ")) {
+                String[] split = input.split(" 1> ", 2);
+                input = split[0];
+                redirectFile = split[1];
+            } else if (input.contains(" > ")) {
+                String[] split = input.split(" > ", 2);
+                input = split[0];
+                redirectFile = split[1];
+            }
 
             if (input.equals("exit")) {
                 break;
@@ -27,7 +43,7 @@ public class Main {
             /*  String[] parts = input.split(" ");
              String command = parts[0]; // get thefirst word/token in input string , cmd like cat hi -> command = cat
              changed this to below code as above code would not handle it correctly because it splits only on spaces and if there are quotes in the input string then it would not handle it correctly
-            */
+             */
             List<String> parts = parseCommand(input);
             String command = parts.get(0);
 
@@ -35,24 +51,31 @@ public class Main {
              * if we use contains then if other command has echo then this will also execute
              * which is incorrect
              */
+           if (command.equals("echo")) {
+    String output = String.join(" ", parts.subList(1, parts.size()));
 
-            if (command.equals("echo")) {
-                // System.out.println(input.substring(5)); -- as this  gave error for handing single and double quotes so i have to change that 
-                 System.out.println(String.join(" ", parts.subList(1, parts.size())));
-                continue;
-            }
-        
+    if (redirectFile == null) {
+        System.out.println(output);
+    } else {
+        Files.writeString(
+                Paths.get(redirectFile),
+                output + System.lineSeparator());
+    }
+
+    continue;
+}
+
             // we cant use path here as path means where can i find executables and this tells about directory where we are currently present
             if (input.equals("pwd")) {
                 System.out.println(currentDirectory);
                 continue;
             }
             //[Absolute Path] change the current directory (getting output of pwd) to where we want to go in new directory 
-            if(input.startsWith("cd ")) {
+            if (input.startsWith("cd ")) {
                 String targetDirectory = input.substring(3);
 
                 // to check ~ should be home directory 
-                if(targetDirectory.equals("~")) {
+                if (targetDirectory.equals("~")) {
                     targetDirectory = System.getenv("HOME");
                 }
 
@@ -60,14 +83,14 @@ public class Main {
                 // for Relative Path we use currentDirectory and resolve() to append target to it
                 if (targetDirectory.startsWith("/")) {
                     newPath = Paths.get(targetDirectory); // absolute path (starting from the root of the file system)
-                }else{
+                } else {
                     newPath = currentDirectory.resolve(targetDirectory); // relative path (starting from the current directory)
                 }
 
                 newPath = newPath.normalize(); // cleans up the path by removing unnecessary parts like . or .. 
-                if(Files.exists(newPath) && Files.isDirectory(newPath)) {
+                if (Files.exists(newPath) && Files.isDirectory(newPath)) {
                     currentDirectory = newPath;
-                }else{
+                } else {
                     System.out.println("cd: " + targetDirectory + ": No such file or directory");
                 }
                 continue;
@@ -80,14 +103,13 @@ public class Main {
              * Instead, extract the target command and compare it using equals().
              */
 
-            /*
+ /*
              * type:
              * - Builtin command? -> print "<cmd> is a shell builtin"
              * - Else search PATH for an executable file.
              * - Found? -> print full path.
              * - Not found? -> print "<cmd>: not found".
              */
-
             if (input.startsWith("type ")) {
                 String target = input.substring(5);
                 // check shell buildins first
@@ -132,9 +154,6 @@ public class Main {
              * Search PATH for executable. If found: run executable with arguments. Else:
              * command not found.
              */
-
-            
-
             String pathEnv = System.getenv("PATH");
             String[] directories = pathEnv.split(File.pathSeparator);
 
@@ -146,12 +165,20 @@ public class Main {
                     found = true;
                     try {
                         // ProcessBuilder accept list of string , as its first argument as Think of it as: Prepare to run: /usr/local/bin/custom_exe alice bob and Nothing is executed yet.
-                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        List<String> cmd = new ArrayList<>(parts);
+                        cmd.set(0, filePath.toString());
 
-                        pb.inheritIO(); // inherit the stdio of the parent process ie. This tells the new program: Use the same terminal as my shell. - let the worker speak directly to the terminal 
-                        Process process = pb.start(); // start the process - only after this line program runs - Send the worker to do the job.
-                        process.waitFor(); // wait for the process to complete - wait until worker returns 
-                        
+                        ProcessBuilder pb = new ProcessBuilder(cmd);
+
+                        if (redirectFile != null) {
+                            pb.redirectOutput(new File(redirectFile));
+                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        } else {
+                            pb.inheritIO();
+                        }
+
+                        Process process = pb.start();
+                        process.waitFor();
                     } catch (Exception e) {
                         e.printStackTrace(); // print full details of the error in the console 
                     }
@@ -196,7 +223,7 @@ public class Main {
                         if (next == '"' || next == '\\') {
                             current.append(next);
                             i++;
-                        }else{
+                        } else {
                             current.append('\\');
                         }
                     }
@@ -213,7 +240,6 @@ public class Main {
                 continue;
             }
 
-
             // Handle single quotes
             if (ch == '\'' && !inDoubleQuote) {
                 inSingleQuote = !inSingleQuote;
@@ -225,7 +251,7 @@ public class Main {
                 inDoubleQuote = !inDoubleQuote;
                 continue;
             }
-             
+
             // Handle spaces (only when NOT inside quotes)
             if (ch == ' ' && !inSingleQuote && !inDoubleQuote) {
                 if (current.length() > 0) {
@@ -236,7 +262,7 @@ public class Main {
                 continue;
             }
             // Add normal characters
-                current.append(ch);
+            current.append(ch);
         }
         // Add last token
         if (current.length() > 0) {
