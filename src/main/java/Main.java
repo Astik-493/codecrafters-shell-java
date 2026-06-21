@@ -199,10 +199,7 @@ if (stderrRedirectFile != null) {
                     found = true;
                     try {
                         // ProcessBuilder accept list of string , as its first argument as Think of it as: Prepare to run: /usr/local/bin/custom_exe alice bob and Nothing is executed yet.
-                      List<String> cmd = new ArrayList<>(parts);
-cmd.set(0, filePath.toString());
-
-ProcessBuilder pb = new ProcessBuilder(cmd);
+                      ProcessBuilder pb = new ProcessBuilder(parts);
 
                       if (stdoutRedirectFile != null) {
 
