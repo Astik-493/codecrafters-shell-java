@@ -51,19 +51,19 @@ public class Main {
              * if we use contains then if other command has echo then this will also execute
              * which is incorrect
              */
-           if (command.equals("echo")) {
-    String output = String.join(" ", parts.subList(1, parts.size()));
+            if (command.equals("echo")) {
+                String output = String.join(" ", parts.subList(1, parts.size()));
 
-    if (redirectFile == null) {
-        System.out.println(output);
-    } else {
-        Files.writeString(
-                Paths.get(redirectFile),
-                output + System.lineSeparator());
-    }
+                if (redirectFile == null) {
+                    System.out.println(output);
+                } else {
+                    Files.writeString(
+                            Paths.get(redirectFile),
+                            output + System.lineSeparator());
+                }
 
-    continue;
-}
+                continue;
+            }
 
             // we cant use path here as path means where can i find executables and this tells about directory where we are currently present
             if (input.equals("pwd")) {
@@ -168,7 +168,8 @@ public class Main {
                         List<String> cmd = new ArrayList<>(parts);
                         cmd.set(0, filePath.toString());
 
-                        ProcessBuilder pb = new ProcessBuilder(cmd);
+                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        pb.directory(currentDirectory.toFile());
 
                         if (redirectFile != null) {
                             pb.redirectOutput(new File(redirectFile));
