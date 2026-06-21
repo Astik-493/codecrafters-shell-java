@@ -14,6 +14,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
 
         Path currentDirectory = Paths.get(System.getProperty("user.dir")); // as normally changing pwd will not work directly so we need a variable for that 
+        int nextJobNumber = 1; // to keep track of background jobs
 
         while (true) {
             System.out.print("$ ");
@@ -61,13 +62,19 @@ public class Main {
             if (input.isEmpty()) {
                 continue;
             }
-
             /*  String[] parts = input.split(" ");
-             String command = parts[0]; // get thefirst word/token in input string , cmd like cat hi -> command = cat
-             changed this to below code as above code would not handle it correctly because it splits only on spaces and if there are quotes in the input string then it would not handle it correctly
+            String command = parts[0]; // get thefirst word/token in input string , cmd like cat hi -> command = cat
+            changed this to below code as above code would not handle it correctly because it splits only on spaces and if there are quotes in the input string then it would not handle it correctly
              */
             List<String> parts = parseCommand(input);
             String command = parts.get(0);
+
+            boolean backgroundJob = false;
+
+            if (!parts.isEmpty() && parts.get(parts.size() - 1).equals("&")) {
+                backgroundJob = true;
+                parts.remove(parts.size() - 1);
+            }
 
             /*
              * if we use contains then if other command has echo then this will also execute
@@ -257,7 +264,12 @@ public class Main {
                             pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                         }
                         Process process = pb.start();
-                        process.waitFor();
+                        if (backgroundJob) {
+                            System.out.println("[" + nextJobNumber + "] " + process.pid());
+                            nextJobNumber++;
+                        } else {
+                            process.waitFor();
+                        }
                     } catch (Exception e) {
                         e.printStackTrace(); // print full details of the error in the console 
                     }
