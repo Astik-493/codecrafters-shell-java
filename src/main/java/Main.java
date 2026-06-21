@@ -3,6 +3,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -20,13 +21,18 @@ public class Main {
 
             String input = sc.nextLine();
 
-
             String stdoutRedirectFile = null;
             String stderrRedirectFile = null;
 
             boolean appendStdout = false;
+            boolean appendStderr = false;
 
-            if (input.contains(" 2> ")) {
+            if (input.contains(" 2>> ")) {
+                String[] split = input.split(" 2>> ", 2);
+                input = split[0];
+                stderrRedirectFile = split[1];
+                appendStderr = true;
+            } else if (input.contains(" 2> ")) {
                 String[] split = input.split(" 2> ", 2);
                 input = split[0];
                 stderrRedirectFile = split[1];
@@ -49,9 +55,9 @@ public class Main {
                 input = split[0];
                 stdoutRedirectFile = split[1];
             }
-           if (input.equals("exit") || input.equals("exit 0")) {
-    break;
-}
+            if (input.equals("exit") || input.equals("exit 0")) {
+                break;
+            }
             if (input.isEmpty()) {
                 continue;
             }
@@ -89,13 +95,23 @@ public class Main {
                     }
                 }
 
-             // Create stderr file if 2> was used
-if (stderrRedirectFile != null) {
-    Files.writeString(
-            Paths.get(stderrRedirectFile),
-            ""
-    );
-}
+                // Create stderr file if 2> was used
+                if (stderrRedirectFile != null) {
+
+                    if (appendStderr) {
+                        Files.writeString(
+                                Paths.get(stderrRedirectFile),
+                                "",
+                                StandardOpenOption.CREATE,
+                                StandardOpenOption.APPEND
+                        );
+                    } else {
+                        Files.writeString(
+                                Paths.get(stderrRedirectFile),
+                                ""
+                        );
+                    }
+                }
 
                 continue;
             }
@@ -199,32 +215,43 @@ if (stderrRedirectFile != null) {
                     found = true;
                     try {
                         // ProcessBuilder accept list of string , as its first argument as Think of it as: Prepare to run: /usr/local/bin/custom_exe alice bob and Nothing is executed yet.
-                      ProcessBuilder pb = new ProcessBuilder(parts);
+                        ProcessBuilder pb = new ProcessBuilder(parts);
 
-                      if (stdoutRedirectFile != null) {
+                        if (stdoutRedirectFile != null) {
 
-    if (appendStdout) {
-        pb.redirectOutput(
-                ProcessBuilder.Redirect.appendTo(
-                        new File(stdoutRedirectFile)
-                )
-        );
-    } else {
-        pb.redirectOutput(
-                new File(stdoutRedirectFile)
-        );
-    }
+                            if (appendStdout) {
+                                pb.redirectOutput(
+                                        ProcessBuilder.Redirect.appendTo(
+                                                new File(stdoutRedirectFile)
+                                        )
+                                );
+                            } else {
+                                pb.redirectOutput(
+                                        new File(stdoutRedirectFile)
+                                );
+                            }
 
-} else {
-    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-}
+                        } else {
+                            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                        }
 
                         if (stderrRedirectFile != null) {
-                            pb.redirectError(new File(stderrRedirectFile));
+
+                            if (appendStderr) {
+                                pb.redirectError(
+                                        ProcessBuilder.Redirect.appendTo(
+                                                new File(stderrRedirectFile)
+                                        )
+                                );
+                            } else {
+                                pb.redirectError(
+                                        new File(stderrRedirectFile)
+                                );
+                            }
+
                         } else {
                             pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                         }
-
                         Process process = pb.start();
                         process.waitFor();
                     } catch (Exception e) {
