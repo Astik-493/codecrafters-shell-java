@@ -146,6 +146,10 @@ public class Main {
                 continue;
             }
 
+            if (command.equals("jobs")) {
+                continue;
+            }
+
             /*
              * Don't use startsWith() + endsWith() for type command checks.
              * Example: type myecho : endsWith("echo") returns true, which incorrectly
@@ -163,7 +167,7 @@ public class Main {
             if (input.startsWith("type ")) {
                 String target = input.substring(5);
                 // check shell buildins first
-                if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd") || target.equals("cd")) {
+                if (target.equals("echo") || target.equals("exit") || target.equals("type") || target.equals("pwd") || target.equals("cd") || target.equals("jobs")) {
                     System.out.println(target + " is a shell builtin");
                     continue;
                 }
