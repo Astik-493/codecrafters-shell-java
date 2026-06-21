@@ -20,15 +20,26 @@ public class Main {
 
             String input = sc.nextLine();
 
-            String redirectFile = null;
 
             String stdoutRedirectFile = null;
             String stderrRedirectFile = null;
+
+            boolean appendStdout = false;
 
             if (input.contains(" 2> ")) {
                 String[] split = input.split(" 2> ", 2);
                 input = split[0];
                 stderrRedirectFile = split[1];
+            } else if (input.contains(" 1>> ")) {
+                String[] split = input.split(" 1>> ", 2);
+                input = split[0];
+                stdoutRedirectFile = split[1];
+                appendStdout = true;
+            } else if (input.contains(" >> ")) {
+                String[] split = input.split(" >> ", 2);
+                input = split[0];
+                stdoutRedirectFile = split[1];
+                appendStdout = true;
             } else if (input.contains(" 1> ")) {
                 String[] split = input.split(" 1> ", 2);
                 input = split[0];
@@ -38,10 +49,9 @@ public class Main {
                 input = split[0];
                 stdoutRedirectFile = split[1];
             }
-            if (input.equals("exit")) {
-                break;
-            }
-
+           if (input.equals("exit") || input.equals("exit 0")) {
+    break;
+}
             if (input.isEmpty()) {
                 continue;
             }
@@ -57,27 +67,38 @@ public class Main {
              * if we use contains then if other command has echo then this will also execute
              * which is incorrect
              */
-           if (command.equals("echo")) {
-    String output = String.join(" ", parts.subList(1, parts.size()));
+            if (command.equals("echo")) {
+                String output = String.join(" ", parts.subList(1, parts.size()));
 
-    if (stdoutRedirectFile == null) {
-        System.out.println(output);
-    } else {
-        Files.writeString(
-                Paths.get(stdoutRedirectFile),
-                output + System.lineSeparator());
-    }
+                if (stdoutRedirectFile == null) {
+                    System.out.println(output);
+                } else {
 
-    // Create stderr file if 2> was used
-    if (stderrRedirectFile != null) {
-        Files.writeString(
-                Paths.get(stderrRedirectFile),
-                ""
-        );
-    }
+                    if (appendStdout) {
+                        Files.writeString(
+                                Paths.get(stdoutRedirectFile),
+                                output + System.lineSeparator(),
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND
+                        );
+                    } else {
+                        Files.writeString(
+                                Paths.get(stdoutRedirectFile),
+                                output + System.lineSeparator()
+                        );
+                    }
+                }
 
-    continue;
+             // Create stderr file if 2> was used
+if (stderrRedirectFile != null) {
+    Files.writeString(
+            Paths.get(stderrRedirectFile),
+            ""
+    );
 }
+
+                continue;
+            }
             // we cant use path here as path means where can i find executables and this tells about directory where we are currently present
             if (input.equals("pwd")) {
                 System.out.println(currentDirectory);
@@ -178,15 +199,28 @@ public class Main {
                     found = true;
                     try {
                         // ProcessBuilder accept list of string , as its first argument as Think of it as: Prepare to run: /usr/local/bin/custom_exe alice bob and Nothing is executed yet.
-                        List<String> cmd = new ArrayList<>(parts);
+                      List<String> cmd = new ArrayList<>(parts);
+cmd.set(0, filePath.toString());
 
-                        ProcessBuilder pb = new ProcessBuilder(cmd);
+ProcessBuilder pb = new ProcessBuilder(cmd);
 
-                        if (stdoutRedirectFile != null) {
-                            pb.redirectOutput(new File(stdoutRedirectFile));
-                        } else {
-                            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-                        }
+                      if (stdoutRedirectFile != null) {
+
+    if (appendStdout) {
+        pb.redirectOutput(
+                ProcessBuilder.Redirect.appendTo(
+                        new File(stdoutRedirectFile)
+                )
+        );
+    } else {
+        pb.redirectOutput(
+                new File(stdoutRedirectFile)
+        );
+    }
+
+} else {
+    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+}
 
                         if (stderrRedirectFile != null) {
                             pb.redirectError(new File(stderrRedirectFile));
