@@ -22,16 +22,22 @@ public class Main {
 
             String redirectFile = null;
 
-            if (input.contains(" 1> ")) {
+            String stdoutRedirectFile = null;
+            String stderrRedirectFile = null;
+
+            if (input.contains(" 2> ")) {
+                String[] split = input.split(" 2> ", 2);
+                input = split[0];
+                stderrRedirectFile = split[1];
+            } else if (input.contains(" 1> ")) {
                 String[] split = input.split(" 1> ", 2);
                 input = split[0];
-                redirectFile = split[1];
+                stdoutRedirectFile = split[1];
             } else if (input.contains(" > ")) {
                 String[] split = input.split(" > ", 2);
                 input = split[0];
-                redirectFile = split[1];
+                stdoutRedirectFile = split[1];
             }
-
             if (input.equals("exit")) {
                 break;
             }
@@ -54,11 +60,11 @@ public class Main {
             if (command.equals("echo")) {
                 String output = String.join(" ", parts.subList(1, parts.size()));
 
-                if (redirectFile == null) {
+                if (stdoutRedirectFile == null) {
                     System.out.println(output);
                 } else {
                     Files.writeString(
-                            Paths.get(redirectFile),
+                            Paths.get(stdoutRedirectFile),
                             output + System.lineSeparator());
                 }
 
@@ -166,16 +172,19 @@ public class Main {
                     try {
                         // ProcessBuilder accept list of string , as its first argument as Think of it as: Prepare to run: /usr/local/bin/custom_exe alice bob and Nothing is executed yet.
                         List<String> cmd = new ArrayList<>(parts);
-                        cmd.set(0, filePath.toString());
 
-                        ProcessBuilder pb = new ProcessBuilder(parts);
-                        pb.directory(currentDirectory.toFile());
+                        ProcessBuilder pb = new ProcessBuilder(cmd);
 
-                        if (redirectFile != null) {
-                            pb.redirectOutput(new File(redirectFile));
-                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        if (stdoutRedirectFile != null) {
+                            pb.redirectOutput(new File(stdoutRedirectFile));
                         } else {
-                            pb.inheritIO();
+                            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                        }
+
+                        if (stderrRedirectFile != null) {
+                            pb.redirectError(new File(stderrRedirectFile));
+                        } else {
+                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                         }
 
                         Process process = pb.start();
