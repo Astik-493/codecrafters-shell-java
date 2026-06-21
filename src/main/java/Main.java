@@ -10,11 +10,27 @@ import java.util.Scanner;
 
 public class Main {
 
+    static class Job {
+
+        int jobNumber;
+        long pid;
+        String command;
+        String status;
+
+        Job(int jobNumber, long pid, String command, String status) {
+            this.jobNumber = jobNumber;
+            this.pid = pid;
+            this.command = command;
+            this.status = status;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
 
         Path currentDirectory = Paths.get(System.getProperty("user.dir")); // as normally changing pwd will not work directly so we need a variable for that 
         int nextJobNumber = 1; // to keep track of background jobs
+        List<Job> jobsList = new ArrayList<>(); // to store background jobs
 
         while (true) {
             System.out.print("$ ");
@@ -154,6 +170,16 @@ public class Main {
             }
 
             if (command.equals("jobs")) {
+
+                for (Job job : jobsList) {
+                    System.out.printf(
+                            "[%d]+  %-24s%s%n",
+                            job.jobNumber,
+                            job.status,
+                            job.command
+                    );
+                }
+
                 continue;
             }
 
@@ -265,8 +291,19 @@ public class Main {
                         }
                         Process process = pb.start();
                         if (backgroundJob) {
+
+                            jobsList.add(
+                                    new Job(
+                                            nextJobNumber,
+                                            process.pid(),
+                                            input + " &",
+                                            "Running"
+                                    )
+                            );
+
                             System.out.println("[" + nextJobNumber + "] " + process.pid());
                             nextJobNumber++;
+
                         } else {
                             process.waitFor();
                         }
