@@ -293,13 +293,13 @@ public class Main {
                         if (backgroundJob) {
 
                             jobsList.add(
-                                    new Job(
-                                            nextJobNumber,
-                                            process.pid(),
-                                            input + " &",
-                                            "Running"
-                                    )
-                            );
+        new Job(
+                nextJobNumber,
+                process.pid(),
+                input,
+                "Running"
+        )
+);
 
                             System.out.println("[" + nextJobNumber + "] " + process.pid());
                             nextJobNumber++;
