@@ -57,20 +57,27 @@ public class Main {
              * if we use contains then if other command has echo then this will also execute
              * which is incorrect
              */
-            if (command.equals("echo")) {
-                String output = String.join(" ", parts.subList(1, parts.size()));
+           if (command.equals("echo")) {
+    String output = String.join(" ", parts.subList(1, parts.size()));
 
-                if (stdoutRedirectFile == null) {
-                    System.out.println(output);
-                } else {
-                    Files.writeString(
-                            Paths.get(stdoutRedirectFile),
-                            output + System.lineSeparator());
-                }
+    if (stdoutRedirectFile == null) {
+        System.out.println(output);
+    } else {
+        Files.writeString(
+                Paths.get(stdoutRedirectFile),
+                output + System.lineSeparator());
+    }
 
-                continue;
-            }
+    // Create stderr file if 2> was used
+    if (stderrRedirectFile != null) {
+        Files.writeString(
+                Paths.get(stderrRedirectFile),
+                ""
+        );
+    }
 
+    continue;
+}
             // we cant use path here as path means where can i find executables and this tells about directory where we are currently present
             if (input.equals("pwd")) {
                 System.out.println(currentDirectory);
